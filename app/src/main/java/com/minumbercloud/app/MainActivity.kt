@@ -1,5 +1,7 @@
 package com.minumbercloud.app
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -44,6 +46,13 @@ fun MiNumberCloudScreen() {
         }
         prefs.edit().putString("items", data.toString()).apply()
     }
+    fun openWeb(url: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            message = "No se pudo abrir la página. Comprueba tu conexión."
+        }
+    }
     MaterialTheme {
         Scaffold(topBar = { TopAppBar(title = { Text("MiNumberCloud") }) }) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(20.dp),
@@ -62,7 +71,10 @@ fun MiNumberCloudScreen() {
                 }, modifier = Modifier.fillMaxWidth()) { Text("Guardar número") }
                 if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary)
                 Text("Mis números (${saved.size})", style = MaterialTheme.typography.titleMedium)
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     items(saved.toList()) { item ->
                         Card(Modifier.fillMaxWidth()) {
                             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -75,12 +87,29 @@ fun MiNumberCloudScreen() {
                         }
                     }
                 }
+                Divider()
+                Text("Fuentes públicas gratuitas", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Estas páginas muestran bandejas SMS compartidas. Cualquier persona puede leer los mensajes y códigos. No son números privados ni garantizan que WhatsApp los acepte. Úsalas solo para pruebas autorizadas y cuentas que no te importe perder.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                OutlinedButton(onClick = { openWeb("https://receive-sms.app/") }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Consultar números — Receive-SMS")
+                }
+                OutlinedButton(onClick = { openWeb("https://instantnum.com/") }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Consultar números — InstantNum")
+                }
+                OutlinedButton(onClick = { openWeb("https://tempsmss.com/") }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Consultar números — TempSMSS")
+                }
                 OutlinedButton(onClick = {
                     val launch = context.packageManager.getLaunchIntentForPackage("com.whatsapp")
                     if (launch != null) context.startActivity(launch) else message = "WhatsApp no está instalado."
                 }, modifier = Modifier.fillMaxWidth()) { Text("Abrir WhatsApp") }
-                Text("Esta versión organiza tus números localmente. No recibe códigos, no crea cuentas ni evita la verificación oficial de WhatsApp.",
-                    style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "MiNumberCloud no recibe los SMS dentro de la aplicación, no crea cuentas ni evita la verificación oficial de WhatsApp.",
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
     }
